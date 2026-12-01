@@ -310,7 +310,7 @@
                 {
                     "name": "",
                     "id": "faa4e83d-9d1a-477f-a705-38160a6e6953",
-                    "path": "<Gamepad>/buttonSouth",
+                    "path": "<Gamepad>/rightTrigger",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",

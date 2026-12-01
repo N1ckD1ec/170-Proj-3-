@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] float moveSpeed = 5f;
+    [SerializeField] float maxSpeed = 5f;
     [SerializeField] float startingAngle = 270;
     [SerializeField] float fireRate = 0.2f;
     
@@ -50,7 +50,13 @@ public class PlayerController : MonoBehaviour
     {
         if (joyPosition.sqrMagnitude < 0.0001f) return;
         
-        anglePosition = GetAngleFromMousePosition(joyPosition);
+        float targetAngle = GetAngleFromMousePosition(joyPosition);
+        float currentAngle = GetAngleFromMousePosition(rb.position);
+        float maxAngleStep = maxSpeed * Time.fixedDeltaTime / radius * Mathf.Rad2Deg;
+        anglePosition = Mathf.MoveTowardsAngle(
+            currentAngle * Mathf.Rad2Deg,
+            targetAngle * Mathf.Rad2Deg,
+            maxAngleStep) * Mathf.Deg2Rad;
         rb.MovePosition(GetPositionOnRing(anglePosition));
         rb.MoveRotation(anglePosition * Mathf.Rad2Deg + 90f);
     }
@@ -71,8 +77,6 @@ public class PlayerController : MonoBehaviour
     {
         if(GameManager.Instance.gameState != GameState.PLAY)
             return;
-
-        
         updateMovement(moveInput);
     }
     Vector2 GetPositionOnRing(float angle)
