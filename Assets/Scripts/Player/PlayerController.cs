@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] float maxSpeed = 5f;
-    [SerializeField] float startingAngle = 270;
+    [SerializeField] float maxAimSpeed = 5f;
     [SerializeField] float fireRate = 0.2f;
     
     [SerializeField] RingGenerator ringGenerator;
@@ -18,6 +19,9 @@ public class PlayerController : MonoBehaviour
     float radius;
     float anglePosition;
     Vector2 moveInput;
+    Vector2 aimInput = Vector2.zero;
+    float currentAimAngle = 90f;
+    float startingAngle = 90f;
     bool fireHeld;
     float nextFireTime;
 
@@ -46,6 +50,16 @@ public class PlayerController : MonoBehaviour
             moveInput = cam.ScreenToWorldPoint(moveInput);
         }
     }
+    public void OnLook(InputAction.CallbackContext context)
+    {
+        if(GameManager.Instance.gameState != GameState.PLAY)
+            return;
+        aimInput = context.ReadValue<Vector2>();
+        if (context.control.device is Mouse)
+        {
+            aimInput = Vector2.zero;
+        }
+    }
     void updateMovement(Vector2 joyPosition)
     {
         if (joyPosition.sqrMagnitude < 0.0001f) return;
@@ -58,7 +72,16 @@ public class PlayerController : MonoBehaviour
             targetAngle * Mathf.Rad2Deg,
             maxAngleStep) * Mathf.Deg2Rad;
         rb.MovePosition(GetPositionOnRing(anglePosition));
-        rb.MoveRotation(anglePosition * Mathf.Rad2Deg + 90f);
+    }
+    void updateRotation()
+    {
+        float maxAngleStep = maxAimSpeed * Time.fixedDeltaTime * Mathf.Rad2Deg;
+        Vector2 directionToZero = Vector2.zero - rb.position;
+        float angleLookingTowardsInput = aimInput.sqrMagnitude > 0.0001f
+                                        ? Mathf.Atan2(aimInput.y, aimInput.x)
+                                        : Mathf.Atan2(directionToZero.y, directionToZero.x);
+        currentAimAngle = Mathf.MoveTowardsAngle(currentAimAngle, angleLookingTowardsInput * Mathf.Rad2Deg - 90f, maxAngleStep);
+        rb.MoveRotation(currentAimAngle);
     }
     void fireBullet()
     {
@@ -78,6 +101,7 @@ public class PlayerController : MonoBehaviour
         if(GameManager.Instance.gameState != GameState.PLAY)
             return;
         updateMovement(moveInput);
+        updateRotation();
     }
     Vector2 GetPositionOnRing(float angle)
     {
