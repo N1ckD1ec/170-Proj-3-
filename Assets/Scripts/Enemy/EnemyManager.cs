@@ -92,6 +92,19 @@ public class EnemyManager : MonoBehaviour
         }
     }
 
+    public void Initialize(int linkCount, float linkSize, GameObject linkPrefab, float angleConstraint, float rotationSpeed, float expansionSpeed, Sprite headSprite, GameObject bulletPrefab, float fireInterval)
+    {
+        this.linkCount = linkCount;
+        this.linkSize = linkSize;
+        this.linkPrefab = linkPrefab;
+        this.angleConstraint = angleConstraint;
+        this.rotationSpeed = rotationSpeed;
+        this.expansionSpeed = expansionSpeed;
+        this.headSprite = headSprite;
+        this.bulletPrefab = bulletPrefab;
+        this.fireInterval = fireInterval;
+    }
+
     private void Resolve()
     {
         links.RemoveAll(item => item == null);
