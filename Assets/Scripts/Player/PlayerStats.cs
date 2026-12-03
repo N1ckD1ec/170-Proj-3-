@@ -8,6 +8,7 @@ public class PlayerStats : MonoBehaviour
     [SerializeField] private SpriteRenderer playerSprite;
     [SerializeField] private Color damageColor = Color.red;
     [SerializeField] private float flashDuration = 0.15f;
+    [SerializeField] private RingGenerator ringGenerator;
 
     private Color originalColor;
     private Coroutine flashCoroutine;
@@ -63,11 +64,17 @@ public class PlayerStats : MonoBehaviour
 
     private IEnumerator DamageFlash()
     {
-        playerSprite.color = damageColor;
+    playerSprite.color = damageColor;
+    if (ringGenerator != null)
+        ringGenerator.FlashRed();
 
-        yield return new WaitForSeconds(flashDuration);
+    yield return new WaitForSeconds(flashDuration);
 
-        playerSprite.color = originalColor;
-        flashCoroutine = null;
+    playerSprite.color = originalColor;
+    
+    if (ringGenerator != null)
+        ringGenerator.ResetColor();
+
+    flashCoroutine = null;
     }
 }

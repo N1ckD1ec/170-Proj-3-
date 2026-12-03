@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(LineRenderer))]
@@ -46,5 +45,17 @@ public class RingGenerator : MonoBehaviour
         colliderPoints[pointCount] = colliderPoints[0];
         edgeCollider.points = colliderPoints;
         edgeCollider.isTrigger = false;
+    }
+
+    public void FlashRed()
+    {
+        line.startColor = Color.red;
+        line.endColor = Color.red;
+    }
+
+    public void ResetColor()
+    {
+        line.startColor = ringColor;
+        line.endColor = ringColor;
     }
 }
